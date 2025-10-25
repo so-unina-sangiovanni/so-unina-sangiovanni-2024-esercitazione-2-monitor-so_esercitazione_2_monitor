@@ -9,14 +9,15 @@
 #include "header.h"
 
 int main(){
+	key_t chiave_shm = ftok(".", 'a');
+	int id_shm = shmget(chiave_shm, sizeof(MonitorMeteo), IPC_CREAT | 0644);
+	MonitorMeteo * p = shmat(id_shm, NULL, 0);
 
-	/* TBD: Creare in memoria condivisa un'area per contenere un oggetto "MonitorMeteo" */
-
-	key_t chiave_shm = /* TBD */;
-	int id_shm = /* TBD */;
-	MonitorMeteo * p = /* TBD */;
-
-	/* TBD: inizializzare il MonitorMeteo, incluso il sotto-oggetto Monitor con init_monitor() */
+	p->num_lettori = 0;
+	p->scrittore_attivo = 0;
+	p->lettori_in_attesa = 0;
+	p->scrittori_in_attesa = 0;
+	init_monitor(&(p->m), 2);
 
 
 	pid_t pid;
@@ -50,9 +51,8 @@ int main(){
 			perror("errore");
 	}
 
-	/* TBD: Deallocare il sotto-oggetto Monitor con remove_monitor() */
-
-	/* TBD: Deallocare la memoria condivisa */
+	remove_monitor( &(p->m) );
+	shmctl(id_shm, IPC_RMID, NULL);
 
 	return 0;
 }

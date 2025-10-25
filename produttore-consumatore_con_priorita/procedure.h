@@ -7,11 +7,11 @@
 
 typedef struct{
 	int buffer[DIM];
-	
-	/* TBD: Completare la definizione di questa struttura,
-	 *      aggiungendo un sotto-oggetto Monitor, le variabili testa e coda,
-	 *      ed eventualmente (a scelta dello studente) una variabile "contatore"
-	 */
+	Monitor m;
+	int testa;
+	int coda;
+	int count;
+	int num_prod_alta_prio_in_attesa;
 }PriorityProdCons;
 
 

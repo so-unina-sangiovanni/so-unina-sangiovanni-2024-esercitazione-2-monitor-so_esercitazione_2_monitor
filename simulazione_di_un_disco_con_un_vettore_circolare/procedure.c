@@ -7,27 +7,27 @@
 
 void InizializzaMonitor(MonitorSchedulatore * s) {
 
-	/* TBD: Inizializzare la struttura dati */
+	s->testa = 0;
+	s->coda = 0;
+	s->contatore = 0;
+	init_monitor(&(s->m), 2);
 }
 
 
 void RimuoviMonitor(MonitorSchedulatore * s) {
 
-	/* TBD: Deallocare il sotto-oggetto monitor */
+	remove_monitor(&(s->m));
+
 }
 
 
 void InserisciRichiesta(MonitorSchedulatore * s, richiesta * r) {
 
-	/* TBD: Effettuare l'ingresso nel monitor */
+	enter_monitor(&(s->m));
 
-
-	/*
-	  TBD: Verifica se la coda di richieste sia piena.
-	  In caso affermativo, il processo è posto in attesa.
-	*/
-
-
+	if(s->contatore == DIMENSIONE_CODA){
+		wait_condition(&(s->m), CV_PROD);
+	}
 
 	printf("[%d] Produzione in testa: %d\n", getpid(), s->testa);
 
@@ -38,24 +38,20 @@ void InserisciRichiesta(MonitorSchedulatore * s, richiesta * r) {
 
 
 
-	/* TBD: Effettuare signal_condition() */
+	signal_condition(&(s->m), CV_CONS);
 
 
-	/* TBD: Uscire dal monitor */
+	leave_monitor(&(s->m));
 }
 
 
 void PrelevaRichiesta(MonitorSchedulatore * s, richiesta * r) {
 
-	/* TBD: Effettuare l'ingresso nel monitor */
-
-
-	/*
-	  TBD: Verifica se la coda di richieste sia vuota.
-	  In caso affermativo, il processo è posto in attesa.
-	*/
-
-
+	enter_monitor(&(s->m));
+	if(s->contatore == 0){
+		wait_condition(&(s->m), CV_CONS);
+	}
+	
 	printf("[%d] Consumazione in coda: %d\n", getpid(), s->coda);
 
 	r->posizione = s->coda_richieste[s->coda].posizione;
@@ -64,10 +60,10 @@ void PrelevaRichiesta(MonitorSchedulatore * s, richiesta * r) {
 	s->coda = (s->coda + 1) % DIMENSIONE_CODA;
 
 
-	/* TBD: Effettuare signal_condition() */
+	signal_condition(&(s->m), CV_PROD);
 
 
-	/* TBD: Uscire dal monitor */
+	leave_monitor(&(s->m));
 }
 
 

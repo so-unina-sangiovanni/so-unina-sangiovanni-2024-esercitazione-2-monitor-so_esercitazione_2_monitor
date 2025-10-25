@@ -8,32 +8,46 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-/* TBD: Definire delle macro per identificare le variabili condition */
+#define CV_CONSUMATORI 0
+#define CV_PROD_ALTA_PRIO 1
+#define CV_PROD_BASSA_PRIO 2
 
 
 void inizializza_prod_cons(PriorityProdCons* p){
 
-	/* TBD: Inizializzare le variabili della struttura (testa, coda, ...) */
+	p->testa = 0;
+	p->coda = 0;
+	p->count = 0;
+	p->num_prod_alta_prio_in_attesa = 0;
 
-	/* TBD: Inizializzare il sotto-oggetto "Monitor", chiamando init_monitor(...).
-	        Scegliere accuratamente il numero di variabili condition */
-
+	init_monitor( &(p->m), 3 ); 
 }
 
 void rimuovi_prod_cons(PriorityProdCons* p){
 
-	/* TBD: Deallocare il sotto-oggetto "Monitor", chiamando remove_monitor(...). */
+	remove_monitor( &(p->m) );
 }
 
 
 void produci_alta_prio(PriorityProdCons* p, int value){
+	enter_monitor( &(p->m) );
 
-	/* TBD: Effettuare l'ingresso nel monitor */
+	printf("Produttore tipo 1 con pid %d accede al monitor\n", getpid());
+
+	if(p->count == DIM) {
+		p->num_prod_alta_prio_in_attesa++;
+		wait_condition( &(p->m), CV_PROD_ALTA_PRIO );
+		p->num_prod_alta_prio_in_attesa--;
+	}
 
 	printf("Produttore tipo 1 con pid %d accede al monitor\n", getpid());
 
 
-	/* TBD: Sospendere qui il processo se il vettore di buffer è pieno */
+	if(p->count == DIM) {
+		p->num_prod_alta_prio_in_attesa++;
+		wait_condition( &(p->m), CV_PROD_ALTA_PRIO );
+		p->num_prod_alta_prio_in_attesa--;
+	}
 
 
 	// Produzione
@@ -44,29 +58,21 @@ void produci_alta_prio(PriorityProdCons* p, int value){
 
 	printf("Produttore tipo 1 con pid %d ha prodotto %d\n",getpid(),value);
 
-
-	/* TBD: Effettuare la signal_condition per i consumatori in attesa */
-
-
-	/* TBD: Uscire dal monitor */
+	signal_condition( &(p->m), CV_CONSUMATORI );
+	leave_monitor( &(p->m) );
 
 }
 
 void produci_bassa_prio(PriorityProdCons* p, int value){
 
-	/* TBD: Effettuare l'ingresso nel monitor */
+	enter_monitor( &(p->m) );
 
 	printf("Produttore tipo 2 con pid %d accede al monitor\n", getpid());
 
 
-	/* TBD: Sospendere qui il processo nei seguenti due possibili casi:
-	 *      1) Il vettore di buffer è pieno; oppure
-	 *      2) Un produttore ad alta priorità è già sospeso in attesa.
-	 *         Si suggerisce di usare queue_condition() oppure una variabile
-	 *         intera "num_produttori_alta_priorita", vedi suggerimenti nel
-	 *         commento della funzione consuma().
-	 */
-
+	while(p->count == DIM || p->num_prod_alta_prio_in_attesa > 0) {
+		wait_condition( &(p->m), CV_PROD_BASSA_PRIO );
+	}
 
 	// Produzione
 
@@ -77,10 +83,8 @@ void produci_bassa_prio(PriorityProdCons* p, int value){
 	printf("Produttore tipo 2 con pid %d ha prodotto %d\n", getpid(), value);
 
 
-	/* TBD: Effettuare la signal_condition per i consumatori in attesa */
-
-
-	/* TBD: Uscire dal monitor */
+	signal_condition( &(p->m), CV_CONSUMATORI );
+	leave_monitor( &(p->m) );
 
 }
 
@@ -88,14 +92,14 @@ void consuma(PriorityProdCons* p){
 
 	int value;
 
-	/* TBD: Effettuare l'ingresso nel monitor */
+	enter_monitor( &(p->m) );
 
 	printf("Consumatore con pid %d accede al monitor\n", getpid());
 
 
-	/* TBD: Sospendere qui il processo se il vettore di buffer è vuoto */
-
-
+	if(p->count == 0) {
+		wait_condition( &(p->m), CV_CONSUMATORI );
+	}
 	// Consumazione
 
 	value = p->buffer[p->coda];
@@ -103,23 +107,12 @@ void consuma(PriorityProdCons* p){
 	p->count--;
 
 	printf("Consumatore con pid %d ha consumato %d\n", getpid(), value);
-
-
-	/* TBD: Effettuare la signal_condition per attivare un produttore.
-	 *      Si attivi un produttore di priorità alta se presente, altrimenti,
-	 *      si attivi un produttore di priorità bassa.
-	 *
-	 * 		Per determinare se ci sono produttori ad alta priorità in attesa,
-	 * 		si introduca una variabile "num_produttori_alta_priorita", che i produttori
-	 *      incrementano subito prima di fare wait_condition(), e che decrementano
-	 * 		subito dopo aver eseguito wait_condition().
-	 *
-	 * 		In alternativa, utilizzare la funzione "queue_condition()".
-	 */
-
-
-	/* TBD: Uscire dal monitor */
-
+	if(p->num_prod_alta_prio_in_attesa > 0) {
+		signal_condition( &(p->m), CV_PROD_ALTA_PRIO );
+	} else {
+		signal_condition( &(p->m), CV_PROD_BASSA_PRIO );
+	}
+	leave_monitor( &(p->m) );
 	return value;
 }
 

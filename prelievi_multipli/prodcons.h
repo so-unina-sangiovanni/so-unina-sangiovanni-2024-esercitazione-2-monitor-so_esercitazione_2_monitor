@@ -7,11 +7,14 @@
 
 typedef struct {
     int vettore[DIM];
-
-    /* TBD: Definire un sotto-oggetto Monitor e le altre variabili per la sincronizzazione */
+    Monitor m;
+    int testa;
+    int coda;
+    int totale_elementi;
 } ProdCons;
 
-/* TBD: Definire delle macro per identificare le variabili condition */
+#define CV_PROD 0
+#define CV_CONS 1
 
 void inizializza(ProdCons * p);
 void consuma(ProdCons * p, int* val_1, int* val_2);

@@ -9,7 +9,7 @@
 int main()
 {
 
-    int shm_id = /* TBD: Allocazione di una shared memory per l'oggetto-monitor */
+    int shm_id = shmget(IPC_PRIVATE, sizeof(ProdCons), IPC_CREAT | 0644);
 
     if (shm_id < 0)
     {
@@ -17,7 +17,8 @@ int main()
         exit(1);
     }
 
-    ProdCons *p = /* TBD: Attach della shared memory */
+    ProdCons *p = shmat(shm_id, NULL, 0);
+
 
     if (p == (void *)-1)
     {
@@ -26,7 +27,7 @@ int main()
     }
 
 
-    /* TBD: Inizializzare l'oggetto-monitor, chiamando la funzione di inizializzazione */
+    inizializza(p);
 
 
     for (int i = 0; i < 5; i++)
@@ -48,9 +49,7 @@ int main()
 
                 int val = rand() % 10;
 
-                /* TBD: Chiamare il metodo "produci()" dell'oggetto-monitor,
-                 *      passando in ingresso "val".
-                 */
+                produci(p,val);
 
                 sleep(2);
             }
@@ -75,11 +74,7 @@ int main()
             {
 
                 int val_1, val_2;
-
-                /* TBD: Chiamare il metodo "consuma()" dell'oggetto-monitor,
-                 *      passando in ingresso "&val_1" e "&val_2" (parametri di uscita).
-                 */
-
+                consuma(p, &val_1, &val_2);
                 sleep(1);
             }
 
@@ -96,12 +91,8 @@ int main()
 
     printf("[%d] Terminazione\n", getpid());
 
-
-    /* TBD: De-inizializzare l'oggetto-monitor, chiamando la funzione di rimozione */
-
-
-    /* TBD: De-allocazione della shared memory */
-
+    rimuovi(p);
+    shmctl(shm_id, IPC_RMID, NULL);
 
     return 0;
 }
