@@ -26,10 +26,8 @@ void Utente(MonitorSchedulatore * s) {
 
 		printf("[%d] Richiesta Utente: posizione=%d, processo=%d\n", getpid(), r.posizione, r.processo);
 
-		/* TBD: Chiamare qui il metodo del monitor "InserisciRichiesta()",
-		 *		passando come parametri di ingresso "s" (l'oggetto-monitor)
-		 *		ed "&r" (puntatore alla variabile di uscita "r").
-		 */
+		InserisciRichiesta(s, &r);
+
 	}
 }
 
@@ -70,10 +68,7 @@ void Schedulatore(MonitorSchedulatore * s) {
 
 		printf("Schedulatore in attesa di richieste...\n");
 
-		/* TBD: Chiamare qui il metodo del monitor "PrelevaRichiesta()",
-		 *		passando come parametri di ingresso "s" (l'oggetto-monitor)
-		 *		ed "&r" (puntatore alla variabile di uscita "r").
-		 */
+		PrelevaRichiesta(s, &r);
 
 		printf("[%d] Prelevo richiesta: posizione=%d, processo=%d\n", getpid(), r.posizione, r.processo);
 
@@ -113,7 +108,7 @@ int main() {
 	  Allocazione di una memoria condivisa per la coda di richieste
 	*/
 
-	id_shm = /* TBD: Allocare una memoria condivisa per l'oggetto-monitor, di tipo "MonitorSchedulatore" */
+	id_shm = shmget(IPC_PRIVATE, sizeof(MonitorSchedulatore), IPC_CREAT | 0644);
 
 	if( id_shm < 0 ) {
 
@@ -127,7 +122,7 @@ int main() {
 	  Inizializzazione di un puntatore alla memoria condivisa
 	*/
 
-	MonitorSchedulatore * s = /* TBD: Effettuare l'attach della memoria condivisa */
+	MonitorSchedulatore * s = shmat(id_shm, NULL, 0);
 
 	if( s == (void *)-1 ) {
 
@@ -137,7 +132,7 @@ int main() {
 
 
 
-	/* TBD: Inizializzare l'oggetto-monitor "s", chiamando la funzione "InizializzaMonitor()" */
+	InizializzaMonitor(s);
 
 
 	int i;
@@ -207,10 +202,10 @@ int main() {
 
 
 
-	/* TBD: De-inizializzare l'oggetto-monitor "s", chiamando la funzione "RimuoviMonitor()" */
+	RimuoviMonitor(s);
+	
 
-
-	int ret = /* TBD: De-allocare la memoria condivisa contenente l'oggetto-monitor */;
+	int ret = shmctl(id_shm, IPC_RMID, NULL);
 
 	if(ret < 0) {
 

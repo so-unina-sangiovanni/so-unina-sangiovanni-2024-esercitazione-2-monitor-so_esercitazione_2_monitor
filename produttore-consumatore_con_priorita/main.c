@@ -28,13 +28,11 @@ int main(int argc,char* argv[])
 	pid_t pid;
 
     
-    //richiesta del buffer
-
-	id_prod_cons= /* TBD: Allocare una memoria condivisa per la struttura "PriorityProdCons" */
+    id_prod_cons=shmget(IPC_PRIVATE, sizeof(PriorityProdCons), IPC_CREAT | 0644);
 
 	printf("[DEBUG] - id_monitor=%d \n",id_prod_cons);
     
-	p = /* TBD: Effettuare l'attach della memoria condivisa */
+	p =shmat(id_prod_cons, NULL, 0);
 	
     inizializza_prod_cons(p);
 
@@ -58,7 +56,7 @@ int main(int argc,char* argv[])
 
 				int value = rand() % 12;
 				
-				/* TBD: Chiamare la funzione produci_alta_prio(...) */
+				produci_alta_prio(p, value);
 
 				sleep(1);
 			}
@@ -80,7 +78,7 @@ int main(int argc,char* argv[])
 				
 				int value = 13 + (rand() % 12);
 
-				/* TBD: Chiamare la funzione produci_bassa_prio(...) */
+				produci_bassa_prio(p, value);
 
 				sleep(1);
 			}
@@ -102,9 +100,9 @@ int main(int argc,char* argv[])
 
 				sleep(2);
 				
-				/* TBD: Chiamare la funzione consuma(...) */
+				
 
-				int value = /* TBD */
+				int value =consuma(p);
 
 			}
 			

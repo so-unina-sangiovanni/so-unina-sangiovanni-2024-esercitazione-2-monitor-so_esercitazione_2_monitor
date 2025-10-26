@@ -1,6 +1,8 @@
 #include "monitor_hoare.h"
 
 #define NUM_UTENTI 10
+#define CV_LETTORI 0
+#define CV_SCRITTORI 1
 
 typedef struct {
 	int temperatura;
@@ -11,9 +13,11 @@ typedef struct {
 typedef struct {
 	meteo meteo;
 
-	/* TBD: Aggiungere un sotto-oggetto Monitor e altre variabili di stato
-	 * per la sincronizzazione */
-
+	Monitor m;
+	int num_lettori;        
+	int scrittore_attivo;   
+	int lettori_in_attesa;
+	int scrittori_in_attesa;
 } MonitorMeteo;
 
 

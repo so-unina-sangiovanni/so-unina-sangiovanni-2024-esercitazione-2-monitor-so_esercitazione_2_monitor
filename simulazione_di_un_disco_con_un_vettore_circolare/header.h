@@ -10,7 +10,8 @@
 #define TOTALE_POSIZIONI 20
 #define DIMENSIONE_CODA 10
 
-/* TBD: Definire delle macro per identificare le variabili condition */
+#define CV_PROD 0
+#define CV_CONS 1
 
 
 /*
@@ -38,10 +39,10 @@ typedef struct {
 typedef struct {
 
 	richiesta coda_richieste[DIMENSIONE_CODA];
-
-	/* TBD: Aggiungere un sotto-oggetto Monitor e le variabili per
-   *      la gestione del vettore circolare
-   */
+  int testa;
+  int coda;
+  int contatore;
+  Monitor m;
 
 } MonitorSchedulatore;
 
